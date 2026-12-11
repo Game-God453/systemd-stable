@@ -1045,6 +1045,13 @@ static int copy_skel(UserRecord *h, int root_fd, const char *skel) {
                 return 0;
         }
 
+        if (r < 0)
+                return log_error_errno(r, "Failed to open skeleton directory %s: %m", skel);
+
+        r = fd_verify_directory(skel_fd);
+        if (r < 0)
+                return log_error_errno(r, "Skeleton path %s is not a directory: %m", skel);
+
         r = copy_tree_at(
                         skel_fd, /* from= */ NULL,
                         root_fd, ".",
